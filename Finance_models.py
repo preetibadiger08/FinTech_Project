@@ -1,5 +1,5 @@
 class Account:
-    def __init__(self,acc_id,holder_name,upi_id,balance,min_balance):
+    def __init__(self,acc_id,holder_name,upi_id,balance,min_balance=0):
         self.acc_id=acc_id
         self.holder_name=holder_name
         self.upi_id=upi_id
@@ -51,7 +51,7 @@ class SavingsAccount(Account):
 
 class TradingAccount(Account):
     def __init__(self, acc_id, holder_name, upi_id, balance, demat_id):
-        super().__init__(acc_id, holder_name, upi_id, balance)
+        super().__init__(acc_id, holder_name, upi_id, balance,min_balance=500)
         self.demat_id=demat_id
 
     def calculate_fee(self):

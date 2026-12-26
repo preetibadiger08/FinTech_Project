@@ -1,4 +1,4 @@
-class stockArrayADT:
+class StockArrayADT:
     def __init__(self,capacity):
         self.capacity=capacity
         self.data=[None]*capacity
@@ -222,7 +222,236 @@ class StatementLinkedList:
         curr=self.head
         while curr:
             print(f" -> {curr.data}")
-            curr=curr.next        
+            curr=curr.next 
+
+
+
+#Doubly Linked List: Lets user browse monthly statements forward & backward.
+class DLLNode:
+    def __init__(self,statement_text):
+        self.data=statement_text
+        self.prev=None
+        self.next=None
+
+class MonthlyStatementDLL:
+    def __init__(self):
+        self.head=None
+        self.tail=None
+
+    def append(self,text):
+        new_node=DLLNode(text)
+        if not self.head:
+            self.head=self.tail=new_node
+            return
+        self.tail.next=new_node
+        new_node.prev=self.tail
+        self.tail=new_node
+
+    def dispaly_forward(self):
+        curr=self.head
+        while curr:
+            print(f" -> {curr.data}")
+            curr=curr.next
+
+    def display_backward(self):
+        curr=self.tail
+        while curr:
+            print(f" <- {curr.data}")
+            curr=curr.prev
+
+
+#Circular Linked List: Loops monthly SIP investments continuously.
+class CLLNode:
+    def __init__(self,sip_name):
+        self.data=sip_name
+        self.next=None
+
+class SIPCircularList:
+    def __init__(self):
+        self.head=None
+
+    def append(self,sip_name):
+        new_node=CLLNode(sip_name)
+        if not self.head:
+            self.head=new_node
+            new_node.next=self.head
+            return
+        curr=self.head
+        while curr.next !=self.head:
+            curr=curr.next
+        curr.next=new_node
+        new_node.next=self.head
+
+    def display_cycle(self):
+        if not self.head:
+            return
+        curr=self.head
+        while True:
+            print(f"  [SIP: {curr.data}] -> ", end=" ")
+            curr=curr.next
+            if curr == self.head:
+                break
+        print("(Loop back to start)") 
+
+
+
+#Binary Search Tree (Account Directory)
+class BSTNode:
+    def __init__(self,account):
+        self.account=account         # Stores the full Account object (ID, Name, Balance)
+        self.left=None               # Link to smaller Account IDs
+        self.right=None              # Link to larger Account IDs
+
+#Stores accounts sorted by acc_id for fast O(log n) lookup & sorted audit.
+class AccountBST:
+    def __init__(self):
+        self.root=None
+
+    def insert(self,account):
+        self.root=self._insert_rec(self.root,account)
+
+    def _insert_rec(self,node,account):
+        if not node:
+            return BSTNode(account)
+        if account.acc_id<node.account.acc_id:
+            node.left=self._insert_rec(node.left,account)
+        elif account.acc_id>node.account.acc_id:
+            node.right=self._insert_rec(node.right,account)
+        return node
+
+    def search(self,acc_id):
+        curr=self.root
+        while curr:
+            if acc_id == curr.account.acc_id:
+                return curr.account
+            elif acc_id < curr.account.acc_id:
+                curr=curr.left
+            else:
+                curr=curr.right
+        return None
+
+    #Inorder Traversal = Left → Root → Right
+    def inorder_audit(self):
+        self._inorder_rec(self.root)
+
+    def _inorder_rec(self,node):
+        if node:
+            self._insert_rec(node.left)
+            print(" ", node.account.dispaly_info())
+            self._inorder_rec(node.right)
+
+
+
+#Maps UPI IDs (e.g., 'rahul@upi') to Account objects in O(1) average time
+class UPIHashTable:
+    def __init__(self,size=10):
+        self.size=size
+        self.table=[[] for _ in range(size)]
+
+    def _hash_function(self,upi_id):
+        total=sum(ord(ch) for ch in upi_id.lower())
+        return total % self.size
+
+    def insert(self,upi_id,account):
+        index=self._hash_function(upi_id)
+        for pair in self.table[index]:
+            if pair[0] == upi_id.lower():
+                pair[1] = account
+                return
+        self.table[index].append([upi_id.lower(),account])
+
+    def lookup(self,upi_id):
+        index=self._hash_function(upi_id)
+        for pair in self.table[index]:
+            if pair[0] == upi_id.lower():
+                return pair[1]
+        return None                
+
+#Min-Heap Priority Queue (Stock Order Book)
+#Keeps the cheapest StockOrder at index 0 so buyers get the best price first.
+class SellOrderMinHeap:
+    def __init__(self):
+        self.heap=[]
+
+    def push_order(self,stock_order):
+        self.heap.append(stock_order)
+        self.heapify_up(len(self.heap) - 1)
+
+    def pop_cheapest_order(self):
+        if not self.heap:
+            return None
+        if len(self.heap) == 1:
+            return self.heap.pop()
+        cheapest = self.heap[0]
+        self.heap[0]=self.heap.pop()
+        self.heapify_down(0)
+        return cheapest
+
+    def _heapify_up(self,idx):
+        parent=(idx-1)//2
+        if idx > 0 and self.heap[idx].price<self.heap[parent].price:
+            self.heap[idx], self.heap[parent] =self.heap[parent], self.heap[idx]
+            self._heapify_up(parent)
+
+    def _heapify_down(self,idx):
+        smallest=idx
+        left=2*idx+1
+        right=2*idx+2
+        if left < len(self.heap) and self.heap[left].price < self.heap[smallest].price:
+            smallest = left
+        if right < len(self.heap) and self.heap[right].price < self.heap[smallest].price:
+            smallest = right
+        if smallest != idx:
+            self.heap[idx], self.heap[smallest] = self.heap[smallest], self.heap[idx]
+            self._heapify_down(smallest)                        
+
+
+
+#Adjacency-list Graph tracking transfers between accounts for fraud detection.
+class MoneyFlowGraph:
+    def __init__(self):
+        self.adj={}           #dictionary that stores each Account ID as a key, and a list of every Account ID they sent money to as the value.
+
+    def add_transfer_edge(self,from_id,to_id):
+        if from_id not in self.adj:
+            self.adj[from_id] = []
+        if to_id not in self.adj:
+            self.adj[to_id] = []
+        if to_id not in self.adj[from_id]:
+            self.adj[from_id].append(to_id)
+
+    def trace_bfs(self,start_id):
+        if start_id not in self.adj:
+            return []
+        visited = set([start_id])
+        queue = [start_id]
+        trail = []
+        while queue:
+            curr = queue.pop(0)
+            trail.append(curr)
+            for neighbor in self.adj[curr]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+        return trail
+
+
+    def trace_dfs(self,start_id,visited=None,trail=None):
+        if start_id not in self.adj:
+            return []
+        if visited is None:
+            visited = set()
+            trail = []
+        visited.add(start_id)
+        trail.append(start_id)
+        for neighbor in self.adj[start_id]:
+            if neighbor not in visited:
+                self.trace_dfs(neighbor, visited, trail)
+        return trail                        
+
+
+
+
 
 
 
